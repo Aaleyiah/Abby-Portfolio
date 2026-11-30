@@ -137,6 +137,7 @@
       padding: 1.35rem 1.5rem;
       box-shadow: 0 1px 2px rgba(38, 35, 46, 0.04);
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
     }
 
     .cards li:hover {
@@ -248,6 +249,54 @@
     .tab-panel { display: none; }
 
     .tab-panel.active { display: block; }
+
+    /* Interest card detail views */
+    .detail-panel { display: none; }
+
+    .detail-panel.active { display: block; }
+
+    .back-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font: inherit;
+      font-weight: 600;
+      color: #000000;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      margin-bottom: 1.5rem;
+      transition: border-color 0.18s ease;
+    }
+
+    .back-btn:hover { border-color: #8b0000; }
+
+    .detail-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem 1.9rem;
+      box-shadow: 0 1px 2px rgba(38, 35, 46, 0.04);
+    }
+
+    .detail-card .emoji {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+
+    .detail-card h3 {
+      margin: 0 0 0.9rem;
+      font-size: 1.3rem;
+    }
+
+    .detail-card p {
+      margin: 0 0 0.9rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .detail-card p:last-child { margin-bottom: 0; }
   </style>
 </head>
 <body>
@@ -284,22 +333,52 @@
       <section id="panel-interests" class="tab-panel" role="tabpanel" aria-labelledby="tab-interests">
         <h2>Things I'm Interested In</h2>
         <ul class="cards">
-          <li data-bg="mha">
+          <li data-bg="mha" data-detail="mha" tabindex="0" role="button" aria-label="More about My Hero Academia">
             <span class="emoji">🦸</span>
             <strong>My Hero Academia</strong>
             <p>I love all the characters, and the story is amazing.</p>
           </li>
-          <li data-bg="howls">
+          <li data-bg="howls" data-detail="howls" tabindex="0" role="button" aria-label="More about Howl's Moving Castle">
             <span class="emoji">🏰</span>
             <strong>Howl's Moving Castle</strong>
             <p>A rom-com, which I love — and all the fantasy stuff makes it even more interesting.</p>
           </li>
-          <li data-bg="alien-stage">
+          <li data-bg="alien-stage" data-detail="alien-stage" tabindex="0" role="button" aria-label="More about Alien Stage">
             <span class="emoji">🎤</span>
             <strong>Alien Stage</strong>
             <p>It's not as long as other shows — it's only 50 minutes long. The plot and characters are all really interesting.</p>
           </li>
         </ul>
+
+        <div class="detail-panel" id="detail-mha">
+          <button class="back-btn" onclick="showInterestsList()">← Back to all interests</button>
+          <div class="detail-card">
+            <span class="emoji">🦸</span>
+            <h3>My Hero Academia</h3>
+            <p>My Hero Academia is a superhero anime where almost everyone in the world is born with a special power called a Quirk. The story follows Izuku Midoriya, a boy born without one, who still dreams of becoming a hero.</p>
+            <p>What I love most about it is the characters — every single one has their own personality, backstory, and growth throughout the series. The story is amazing, and the more you watch, the more attached you get to everyone.</p>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-howls">
+          <button class="back-btn" onclick="showInterestsList()">← Back to all interests</button>
+          <div class="detail-card">
+            <span class="emoji">🏰</span>
+            <h3>Howl's Moving Castle</h3>
+            <p>Howl's Moving Castle is a Studio Ghibli film about Sophie, a young woman cursed by a witch to become old, who finds refuge in the moving castle of the wizard Howl.</p>
+            <p>It's a rom-com, which I love — and all the fantasy stuff makes it even more interesting. The animation is beautiful, and the world feels magical from start to finish.</p>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-alien-stage">
+          <button class="back-btn" onclick="showInterestsList()">← Back to all interests</button>
+          <div class="detail-card">
+            <span class="emoji">🎤</span>
+            <h3>Alien Stage</h3>
+            <p>Alien Stage is a short Korean animated series set in a dystopian world where humans are raised by aliens and forced to compete in singing competitions.</p>
+            <p>It's not as long as other shows — it's only 50 minutes long. But the plot and characters are all really interesting, and it manages to tell a complete, emotional story in that time.</p>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -318,7 +397,39 @@
       document.querySelectorAll('.tab-panel').forEach(function (panel) {
         panel.classList.toggle('active', panel.id === 'panel-' + name);
       });
+      // Leaving the interests tab resets it to the card list
+      if (name !== 'interests') showInterestsList();
     }
+
+    // Show one interest's detail view, hiding the card list
+    function showDetail(name) {
+      var list = document.querySelector('#panel-interests .cards');
+      if (list) list.style.display = 'none';
+      document.querySelectorAll('.detail-panel').forEach(function (panel) {
+        panel.classList.toggle('active', panel.id === 'detail-' + name);
+      });
+    }
+
+    // Return to the card list from a detail view
+    function showInterestsList() {
+      var list = document.querySelector('#panel-interests .cards');
+      if (list) list.style.display = '';
+      document.querySelectorAll('.detail-panel').forEach(function (panel) {
+        panel.classList.remove('active');
+      });
+    }
+
+    // Clicking (or pressing Enter/Space on) a card opens its detail view
+    document.querySelectorAll('.cards li[data-detail]').forEach(function (card) {
+      function open() { showDetail(card.getAttribute('data-detail')); }
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
 
     // Hover a card to preview its show as the page background
     (function () {
