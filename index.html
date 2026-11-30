@@ -96,6 +96,31 @@
 
     .about-card p { margin: 0; }
 
+    .about-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .about-list li {
+      position: relative;
+      padding-left: 1.4rem;
+      line-height: 1.5;
+    }
+
+    .about-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
     .cards {
       list-style: none;
       margin: 0;
@@ -201,10 +226,12 @@
       <section id="panel-about" class="tab-panel active" role="tabpanel" aria-labelledby="tab-about">
         <h2>About Me</h2>
         <div class="about-card">
-          <p>
-            I'm 15 years old and I was born in Guatemala.
-            I love watching movies and shows — the more characters to get attached to, the better.
-          </p>
+          <ul class="about-list">
+            <li>I'm 15 years old</li>
+            <li>I was born and raised in Guatemala for 6 years</li>
+            <li>I love watching movies and shows</li>
+            <li>My favorite color is red</li>
+          </ul>
         </div>
       </section>
 
