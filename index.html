@@ -149,9 +149,121 @@
       gap: 1rem;
       flex-wrap: wrap;
     }
+  }
+
+  /* Decorative flowers in the top right corner */
+  .flowers {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 340px;
+    height: 300px;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .flower {
+    position: absolute;
+  }
+
+  .flower .petal {
+    position: absolute;
+    width: 60%;
+    height: 60%;
+    left: 20%;
+    top: 20%;
+    border-radius: 50%;
+  }
+
+  .flower .petal:nth-child(1) { transform: rotate(0deg) translateY(-38%); }
+  .flower .petal:nth-child(2) { transform: rotate(72deg) translateY(-38%); }
+  .flower .petal:nth-child(3) { transform: rotate(144deg) translateY(-38%); }
+  .flower .petal:nth-child(4) { transform: rotate(216deg) translateY(-38%); }
+  .flower .petal:nth-child(5) { transform: rotate(288deg) translateY(-38%); }
+
+  .flower .center {
+    position: absolute;
+    width: 34%;
+    height: 34%;
+    left: 33%;
+    top: 33%;
+    border-radius: 50%;
+  }
+
+  .flower-1 { width: 110px; height: 110px; top: 28px; right: 30px; transform: rotate(12deg); }
+  .flower-1 .petal { background: #f2b8d0; }
+  .flower-1 .center { background: #f6d365; }
+
+  .flower-2 { width: 80px; height: 80px; top: 130px; right: 150px; transform: rotate(-20deg); }
+  .flower-2 .petal { background: #c9a7f5; }
+  .flower-2 .center { background: #fff3b0; }
+
+  .flower-3 { width: 60px; height: 60px; top: 40px; right: 170px; transform: rotate(40deg); }
+  .flower-3 .petal { background: #a8d8ea; }
+  .flower-3 .center { background: #f7c873; }
+
+  .flower-4 { width: 46px; height: 46px; top: 175px; right: 60px; transform: rotate(-8deg); }
+  .flower-4 .petal { background: #ffd6a5; }
+  .flower-4 .center { background: #ff9a8b; }
+
+  .flower-5 { width: 34px; height: 34px; top: 105px; right: 45px; transform: rotate(25deg); }
+  .flower-5 .petal { background: #b8e0d2; }
+  .flower-5 .center { background: #f6d365; }
+
+  @media (max-width: 640px) {
+    .flowers { width: 200px; height: 180px; }
+    .flower-1 { width: 80px; height: 80px; top: 20px; right: 20px; }
+    .flower-2 { width: 58px; height: 58px; top: 95px; right: 105px; }
+    .flower-3 { width: 44px; height: 44px; top: 30px; right: 120px; }
+    .flower-4 { width: 34px; height: 34px; top: 128px; right: 44px; }
+    .flower-5 { width: 26px; height: 26px; top: 76px; right: 32px; }
+  }
   </style>
 </head>
 <body>
+  <div class="flowers" aria-hidden="true">
+    <div class="flower flower-1">
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="center"></div>
+    </div>
+    <div class="flower flower-2">
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="center"></div>
+    </div>
+    <div class="flower flower-3">
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="center"></div>
+    </div>
+    <div class="flower flower-4">
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="center"></div>
+    </div>
+    <div class="flower flower-5">
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="center"></div>
+    </div>
+  </div>
   <div class="wrap">
     <header class="hero">
       <span class="hello">My Portfolio</span>
