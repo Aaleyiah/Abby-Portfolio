@@ -145,6 +145,28 @@
       border-color: #d9d0ff;
     }
 
+    /* Full-page background image layer, shown on card hover */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .bg-layer.visible { opacity: 1; }
+
+    /* Keep text readable over the background image */
+    .bg-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(251, 250, 255, 0.82), rgba(251, 250, 255, 0.9));
+    }
+
     .cards .emoji {
       font-size: 1.5rem;
       display: block;
@@ -210,6 +232,7 @@
   </style>
 </head>
 <body>
+  <div class="bg-layer" id="bg-layer" aria-hidden="true"></div>
   <div class="wrap">
     <header class="hero">
       <span class="hello">My Portfolio</span>
@@ -238,17 +261,17 @@
       <section id="panel-interests" class="tab-panel" role="tabpanel" aria-labelledby="tab-interests">
         <h2>Things I'm Interested In</h2>
         <ul class="cards">
-          <li>
+          <li data-bg="mha">
             <span class="emoji">🦸</span>
             <strong>My Hero Academia</strong>
             <p>I love all the characters, and the story is amazing.</p>
           </li>
-          <li>
+          <li data-bg="howls">
             <span class="emoji">🏰</span>
             <strong>Howl's Moving Castle</strong>
             <p>A rom-com, which I love — and all the fantasy stuff makes it even more interesting.</p>
           </li>
-          <li>
+          <li data-bg="alien-stage">
             <span class="emoji">🎤</span>
             <strong>Alien Stage</strong>
             <p>It's not as long as other shows — it's only 50 minutes long. The plot and characters are all really interesting.</p>
@@ -273,6 +296,28 @@
         panel.classList.toggle('active', panel.id === 'panel-' + name);
       });
     }
+
+    // Hover a card to preview its show as the page background
+    (function () {
+      var layer = document.getElementById('bg-layer');
+      var backgrounds = {
+        'mha': 'images/my-hero-academia.jpg',
+        'howls': 'images/howls-moving-castle.jpg',
+        'alien-stage': 'images/alien-stage.jpg'
+      };
+
+      document.querySelectorAll('.cards li[data-bg]').forEach(function (card) {
+        card.addEventListener('mouseenter', function () {
+          var src = backgrounds[card.getAttribute('data-bg')];
+          if (!src) return;
+          layer.style.backgroundImage = 'url("' + src + '")';
+          layer.classList.add('visible');
+        });
+        card.addEventListener('mouseleave', function () {
+          layer.classList.remove('visible');
+        });
+      });
+    })();
   </script>
 </body>
 </html>
