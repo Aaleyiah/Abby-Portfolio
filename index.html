@@ -391,6 +391,11 @@
             <strong>Becoming an Architect</strong>
             <p>I want to become an architect — I love how buildings combine art and design.</p>
           </li>
+          <li data-goto-tab="art" tabindex="0" role="button" aria-label="See my art">
+            <span class="emoji">🎨</span>
+            <strong>Art</strong>
+            <p>Check out my drawings in the My Art tab!</p>
+          </li>
         </ul>
 
         <div class="detail-panel" id="detail-mha">
@@ -497,6 +502,18 @@
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           open();
+        }
+      });
+    });
+
+    // Cards that jump straight to another tab (e.g. the Art card)
+    document.querySelectorAll('.cards li[data-goto-tab]').forEach(function (card) {
+      function go() { switchTab(card.getAttribute('data-goto-tab')); }
+      card.addEventListener('click', go);
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          go();
         }
       });
     });
