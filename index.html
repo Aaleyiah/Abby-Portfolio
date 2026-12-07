@@ -342,6 +342,52 @@
       line-height: 1.6;
     }
 
+    /* Q&A randomizer */
+    .qna-intro {
+      color: var(--muted);
+      margin: 0 0 1.5rem;
+    }
+
+    .qna-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem 1.9rem;
+      box-shadow: 0 1px 2px rgba(38, 35, 46, 0.04);
+      text-align: center;
+    }
+
+    .qna-question {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #000000;
+      margin: 0 0 0.9rem;
+    }
+
+    .qna-answer {
+      font-size: 1rem;
+      color: var(--muted);
+      margin: 0 0 1.4rem;
+      min-height: 1.5rem;
+    }
+
+    .qna-answer.revealed { color: #8b0000; font-weight: 600; }
+
+    .qna-reroll {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font: inherit;
+      font-weight: 600;
+      color: #000000;
+      padding: 0.55rem 1.4rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .qna-reroll:hover { border-color: #8b0000; transform: translateY(-2px); }
+
     /* Cat companion: outer div positions, inner sprite flips and animates */
     .cat-companion {
       position: fixed;
@@ -440,6 +486,7 @@
         <button class="tab-btn active" id="tab-about" role="tab" aria-selected="true" aria-controls="panel-about" onclick="switchTab('about')">About Me</button>
         <button class="tab-btn" id="tab-interests" role="tab" aria-selected="false" aria-controls="panel-interests" onclick="switchTab('interests')">Things I'm Interested In</button>
         <button class="tab-btn" id="tab-art" role="tab" aria-selected="false" aria-controls="panel-art" onclick="switchTab('art')">My Art</button>
+        <button class="tab-btn" id="tab-qna" role="tab" aria-selected="false" aria-controls="panel-qna" onclick="switchTab('qna')">Q&amp;A Game</button>
       </div>
 
       <section id="panel-about" class="tab-panel active" role="tabpanel" aria-labelledby="tab-about">
@@ -565,6 +612,16 @@
             <p class="art-caption">I tried drawing Loki from the MCU — he is also one of my favorite characters.</p>
           </li>
         </ul>
+      </section>
+
+      <section id="panel-qna" class="tab-panel" role="tabpanel" aria-labelledby="tab-qna">
+        <h2>Q&amp;A Game</h2>
+        <p class="qna-intro">A random question about me — click reroll for another one!</p>
+        <div class="qna-card">
+          <p class="qna-question" id="qna-question">Click reroll to start!</p>
+          <p class="qna-answer" id="qna-answer"></p>
+          <button class="qna-reroll" id="qna-reroll">Reroll</button>
+        </div>
       </section>
     </main>
 
@@ -837,6 +894,41 @@
       }
 
       setInterval(function () { showSpeech('meow!'); }, 15000);
+    })();
+
+    // Q&A randomizer: reroll picks a random question and reveals its answer
+    (function () {
+      var questions = [
+        { q: 'What is my favorite fandom?', a: 'My Hero Academia' },
+        { q: 'My favorite color is...', a: 'Red and green' },
+        { q: 'My favorite character from the Marvel MCU is...', a: 'Scarlet Witch' }
+      ];
+
+      var qEl = document.getElementById('qna-question');
+      var aEl = document.getElementById('qna-answer');
+      var rerollBtn = document.getElementById('qna-reroll');
+      if (!qEl || !aEl || !rerollBtn) return;
+
+      var current = -1;
+
+      function reroll() {
+        // Pick a different question than the current one when possible
+        var next = current;
+        if (questions.length > 1) {
+          while (next === current) {
+            next = Math.floor(Math.random() * questions.length);
+          }
+        } else {
+          next = 0;
+        }
+        current = next;
+
+        qEl.textContent = questions[current].q;
+        aEl.textContent = questions[current].a;
+        aEl.classList.add('revealed');
+      }
+
+      rerollBtn.addEventListener('click', reroll);
     })();
   </script>
 </body>
