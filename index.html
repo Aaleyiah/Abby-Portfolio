@@ -342,30 +342,34 @@
       line-height: 1.6;
     }
 
-    /* Cat companion */
+    /* Cat companion: outer div positions, inner sprite flips and animates */
     .cat-companion {
       position: fixed;
       bottom: 16px;
       left: 24px;
       width: 72px;
       height: 128px;
+      z-index: 50;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .cat-companion .cat-sprite {
+      width: 100%;
+      height: 100%;
       background-image: url("images/cat.png");
       background-size: contain;
       background-repeat: no-repeat;
       background-position: bottom center;
       image-rendering: pixelated;
-      z-index: 50;
-      cursor: grab;
-      user-select: none;
-      -webkit-user-drag: none;
-      transition: transform 0.2s ease;
       will-change: transform;
     }
 
     .cat-companion.dragging { cursor: grabbing; }
 
     /* Walk cycle: gentle bob while following the cursor */
-    .cat-companion.walking {
+    .cat-companion.walking .cat-sprite {
       animation: cat-walk 0.5s ease-in-out infinite;
     }
 
@@ -376,7 +380,7 @@
     }
 
     /* Petting: quick happy wiggle */
-    .cat-companion.petting {
+    .cat-companion.petting .cat-sprite {
       animation: cat-pet 0.6s ease-in-out;
     }
 
@@ -387,16 +391,16 @@
     }
 
     /* Dance: a little celebration every 12 seconds */
-    .cat-companion.dancing {
+    .cat-companion.dancing .cat-sprite {
       animation: cat-dance 1.2s ease-in-out infinite;
     }
 
     @keyframes cat-dance {
-      0%, 100% { transform: translateY(0) rotate(0deg) scaleX(1); }
-      20% { transform: translateY(-10px) rotate(-10deg) scaleX(1); }
-      40% { transform: translateY(0) rotate(0deg) scaleX(-1); }
-      60% { transform: translateY(-10px) rotate(10deg) scaleX(-1); }
-      80% { transform: translateY(0) rotate(0deg) scaleX(1); }
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      20% { transform: translateY(-10px) rotate(-10deg); }
+      40% { transform: translateY(0) rotate(0deg); }
+      60% { transform: translateY(-10px) rotate(10deg); }
+      80% { transform: translateY(0) rotate(0deg); }
     }
 
     /* Speech bubble for the meow */
@@ -422,7 +426,7 @@
 <body>
   <div class="bg-layer" aria-hidden="true"></div>
   <div class="hover-layer" id="hover-layer" aria-hidden="true"></div>
-  <div class="cat-companion" id="cat" aria-hidden="true"></div>
+  <div class="cat-companion" id="cat" aria-hidden="true"><div class="cat-sprite" id="cat-sprite"></div></div>
   <div class="cat-speech" id="cat-speech">meow!</div>
   <div class="wrap">
     <header class="hero">
@@ -669,34 +673,74 @@
     // Cat companion: follows the cursor, draggable, pettable, dances, meows
     (function () {
       var cat = document.getElementById('cat');
+      var sprite = document.getElementById('cat-sprite');
       var speech = document.getElementById('cat-speech');
-      if (!cat) return;
+      if (!cat || !sprite) return;
 
       var catX = 24;
       var targetX = catX;
       var dragging = false;
-      var dropped = false; // cat is off the ground after being dragged
+      var dropped = false; // cat is off the ground after being dragged/thrown
       var dragOffsetX = 0, dragOffsetY = 0;
       var catY = 0;
       var isWalking = false;
       var lastMoveTime = 0;
+      var facing = 1; // 1 = right, -1 = left
+      var velX = 0, velY = 0; // throw velocity
+      var flying = false; // cat is in the air after a throw
+      var lastDragX = 0, lastDragY = 0, lastDragTime = 0;
 
       function groundY() {
         return window.innerHeight - 144; // cat height (128) + bottom margin (16)
+      }
+
+      function setFacing(dir) {
+        if (dir === facing) return;
+        facing = dir;
+        sprite.style.transform = (facing === -1) ? 'scaleX(-1)' : 'scaleX(1)';
       }
 
       // Follow the cursor horizontally from a distance while on the ground
       document.addEventListener('mousemove', function (e) {
         if (dragging) return;
         lastMoveTime = Date.now();
-        if (dropped) return; // picked-up cat stays where it was left
+        if (dropped || flying) return;
         // Keep a distance: aim for a spot ~120px behind the cursor
         targetX = e.clientX - 36 - 120;
       });
 
       // Smooth follow loop — walks along the bottom of the screen
       function tick() {
-        if (!dragging && !dropped) {
+        if (dragging) {
+          // track velocity while dragging for the throw
+          var now = Date.now();
+          var dt = Math.max(1, now - lastDragTime);
+          velX = (catX - lastDragX) / dt * 16;
+          velY = (catY - lastDragY) / dt * 16;
+          lastDragX = catX; lastDragY = catY; lastDragTime = now;
+        } else if (flying) {
+          // Physics: gravity pulls the cat down until it lands
+          velY += 0.5; // gravity
+          catX += velX;
+          catY += velY;
+          if (velX !== 0) setFacing(velX > 0 ? 1 : -1);
+
+          // Bounce off the left/right walls
+          if (catX < 0) { catX = 0; velX = -velX * 0.6; }
+          if (catX > window.innerWidth - 72) { catX = window.innerWidth - 72; velX = -velX * 0.6; }
+
+          // Land on the ground
+          if (catY >= groundY()) {
+            catY = groundY();
+            flying = false;
+            dropped = false;
+            velX = 0; velY = 0;
+            cat.classList.remove('walking');
+            isWalking = false;
+          }
+          cat.style.left = catX + 'px';
+          cat.style.top = catY + 'px';
+        } else if (!dropped) {
           var dx = targetX - catX;
           var dist = Math.abs(dx);
           var moving = dist > 8 && Date.now() - lastMoveTime < 500;
@@ -708,6 +752,8 @@
             cat.classList.remove('walking');
             isWalking = false;
           }
+
+          if (dist > 8) setFacing(dx > 0 ? 1 : -1);
 
           catX += dx * 0.03;
           catY = groundY();
@@ -724,6 +770,8 @@
         e.preventDefault();
         dragging = true;
         dropped = true;
+        flying = false;
+        velX = 0; velY = 0;
         cat.classList.add('dragging');
         cat.classList.remove('walking');
         isWalking = false;
@@ -732,6 +780,7 @@
         dragOffsetY = e.clientY - rect.top;
         catX = e.clientX - dragOffsetX;
         catY = e.clientY - dragOffsetY;
+        lastDragX = catX; lastDragY = catY; lastDragTime = Date.now();
         cat.style.left = catX + 'px';
         cat.style.top = catY + 'px';
       });
@@ -744,13 +793,16 @@
         cat.style.top = catY + 'px';
       });
 
-      // Dropping the cat back on the ground resumes walking
+      // Releasing the cat throws it with the cursor's velocity, then gravity applies
       document.addEventListener('mouseup', function () {
         if (!dragging) return;
         dragging = false;
         cat.classList.remove('dragging');
-        // If released near the bottom, the cat returns to walking the ground
-        if (catY > groundY() - 40) {
+        if (catY < groundY() - 40) {
+          // Thrown into the air: fly with gravity until landing
+          flying = true;
+        } else {
+          // Released near the ground: resume walking
           dropped = false;
           catY = groundY();
           cat.style.top = catY + 'px';
@@ -769,7 +821,7 @@
 
       // Dance every 12 seconds
       setInterval(function () {
-        if (dragging) return;
+        if (dragging || flying) return;
         cat.classList.add('dancing');
         setTimeout(function () { cat.classList.remove('dancing'); }, 2400);
       }, 12000);
