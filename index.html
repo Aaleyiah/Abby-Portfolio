@@ -403,7 +403,7 @@
             <strong>Art</strong>
             <p>Check out my drawings in the My Art tab!</p>
           </li>
-          <li data-detail="marvel" tabindex="0" role="button" aria-label="More about Marvel and the MCU">
+          <li data-bg="marvel" data-detail="marvel" tabindex="0" role="button" aria-label="More about Marvel and the MCU">
             <span class="emoji">⚡</span>
             <strong>Marvel / The MCU</strong>
             <p>I love the Marvel Cinematic Universe — the movies, the characters, all of it.</p>
@@ -545,14 +545,17 @@
       });
     });
 
-    // Hover a card to preview its show as the page background
+    // Hover a card to preview its show as the page background.
+    // Clicking a card keeps that background while its detail view is open.
     (function () {
       var layer = document.getElementById('hover-layer');
       var backgrounds = {
         'mha': 'images/my-hero-academia.jpg',
         'howls': 'images/howls-moving-castle.jpg',
-        'alien-stage': 'images/alien-stage.jpg'
+        'alien-stage': 'images/alien-stage.jpg',
+        'marvel': 'images/marvel.png'
       };
+      var pinned = null; // background kept while a detail view is open
 
       document.querySelectorAll('.cards li[data-bg]').forEach(function (card) {
         card.addEventListener('mouseenter', function () {
@@ -562,6 +565,22 @@
           layer.classList.add('visible');
         });
         card.addEventListener('mouseleave', function () {
+          if (!pinned) layer.classList.remove('visible');
+        });
+        card.addEventListener('click', function () {
+          var src = backgrounds[card.getAttribute('data-bg')];
+          if (!src) return;
+          pinned = src;
+          layer.style.backgroundImage = 'url("' + src + '")';
+          layer.classList.add('visible');
+        });
+      });
+
+      // Going back to the card list clears the pinned background
+      var backButtons = document.querySelectorAll('.back-btn');
+      backButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          pinned = null;
           layer.classList.remove('visible');
         });
       });
