@@ -423,7 +423,7 @@
   <div class="bg-layer" aria-hidden="true"></div>
   <div class="hover-layer" id="hover-layer" aria-hidden="true"></div>
   <div class="cat-companion" id="cat" aria-hidden="true"></div>
-  <div class="cat-speech" id="cat-speech">meow~</div>
+  <div class="cat-speech" id="cat-speech">meow!</div>
   <div class="wrap">
     <header class="hero">
       <span class="hello">My Portfolio</span>
@@ -672,28 +672,34 @@
       var speech = document.getElementById('cat-speech');
       if (!cat) return;
 
-      var catX = 24, catY = window.innerHeight - 144;
-      var targetX = catX, targetY = catY;
+      var catX = 24;
+      var targetX = catX;
       var dragging = false;
+      var dropped = false; // cat is off the ground after being dragged
       var dragOffsetX = 0, dragOffsetY = 0;
+      var catY = 0;
       var isWalking = false;
       var lastMoveTime = 0;
 
-      // Follow the cursor when not being dragged
+      function groundY() {
+        return window.innerHeight - 144; // cat height (128) + bottom margin (16)
+      }
+
+      // Follow the cursor horizontally from a distance while on the ground
       document.addEventListener('mousemove', function (e) {
         if (dragging) return;
-        targetX = e.clientX - 36;
-        targetY = e.clientY - 64;
         lastMoveTime = Date.now();
+        if (dropped) return; // picked-up cat stays where it was left
+        // Keep a distance: aim for a spot ~120px behind the cursor
+        targetX = e.clientX - 36 - 120;
       });
 
-      // Smooth follow loop
+      // Smooth follow loop — walks along the bottom of the screen
       function tick() {
-        if (!dragging) {
+        if (!dragging && !dropped) {
           var dx = targetX - catX;
-          var dy = targetY - catY;
-          var dist = Math.sqrt(dx * dx + dy * dy);
-          var moving = dist > 6 && Date.now() - lastMoveTime < 400;
+          var dist = Math.abs(dx);
+          var moving = dist > 8 && Date.now() - lastMoveTime < 500;
 
           if (moving && !isWalking) {
             cat.classList.add('walking');
@@ -703,8 +709,8 @@
             isWalking = false;
           }
 
-          catX += dx * 0.06;
-          catY += dy * 0.06;
+          catX += dx * 0.03;
+          catY = groundY();
           cat.style.left = catX + 'px';
           cat.style.top = catY + 'px';
         }
@@ -717,6 +723,7 @@
         if (e.button !== 0) return;
         e.preventDefault();
         dragging = true;
+        dropped = true;
         cat.classList.add('dragging');
         cat.classList.remove('walking');
         isWalking = false;
@@ -737,10 +744,17 @@
         cat.style.top = catY + 'px';
       });
 
+      // Dropping the cat back on the ground resumes walking
       document.addEventListener('mouseup', function () {
         if (!dragging) return;
         dragging = false;
         cat.classList.remove('dragging');
+        // If released near the bottom, the cat returns to walking the ground
+        if (catY > groundY() - 40) {
+          dropped = false;
+          catY = groundY();
+          cat.style.top = catY + 'px';
+        }
       });
 
       // Right click pets the cat
@@ -749,7 +763,7 @@
         cat.classList.remove('petting');
         void cat.offsetWidth; // restart the animation
         cat.classList.add('petting');
-        showSpeech('meow~');
+        showSpeech('meow!');
         setTimeout(function () { cat.classList.remove('petting'); }, 700);
       });
 
@@ -770,7 +784,7 @@
         setTimeout(function () { speech.classList.remove('visible'); }, 1600);
       }
 
-      setInterval(function () { showSpeech('meow~'); }, 15000);
+      setInterval(function () { showSpeech('meow!'); }, 15000);
     })();
   </script>
 </body>
